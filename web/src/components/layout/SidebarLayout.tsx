@@ -2,11 +2,10 @@
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import {
-  LayoutDashboard, Building2, Users, Wrench, CreditCard,
-  LogOut, Menu, X, Bell, ChevronRight
+  Building2, LogOut, Menu, X, Bell, ChevronRight
 } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 
 interface NavItem { href: string; label: string; icon: React.ReactNode }
 
@@ -18,23 +17,22 @@ interface SidebarLayoutProps {
   accentColor: string
 }
 
-export default function SidebarLayout({
-  children, navItems, title, subtitle, accentColor
-}: SidebarLayoutProps) {
-  const router = useRouter()
+// Separate component so usePathname is inside a Suspense boundary
+function SidebarNav({
+  navItems, accentColor, title, subtitle, onClose, onSignOut
+}: {
+  navItems: NavItem[]
+  accentColor: string
+  title: string
+  subtitle: string
+  onClose: () => void
+  onSignOut: () => void
+}) {
   const pathname = usePathname()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const supabase = createClient()
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut()
-    router.push('/login')
-  }
-
-  const SidebarContent = () => (
+  return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className={`p-6 border-b border-white/10`}>
+      <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className={`w-9 h-9 ${accentColor} rounded-xl flex items-center justify-center`}>
             <Building2 className="w-5 h-5 text-white" />
@@ -52,7 +50,7 @@ export default function SidebarLayout({
           const active = pathname === item.href || pathname.startsWith(item.href + '/')
           return (
             <Link key={item.href} href={item.href}
-              onClick={() => setSidebarOpen(false)}
+              onClick={onClose}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 active ? 'bg-white/20 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
               }`}>
@@ -66,13 +64,34 @@ export default function SidebarLayout({
 
       {/* Sign out */}
       <div className="p-4 border-t border-white/10">
-        <button onClick={handleSignOut}
+        <button onClick={onSignOut}
           className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors">
           <LogOut className="w-4 h-4" />
           Sign out
         </button>
       </div>
     </div>
+  )
+}
+
+export default function SidebarLayout({
+  children, navItems, title, subtitle, accentColor
+}: SidebarLayoutProps) {
+  const router = useRouter()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const supabase = createClient()
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.push('/login')
+  }
+
+  const navProps = { navItems, accentColor, title, subtitle, onClose: () => setSidebarOpen(false), onSignOut: handleSignOut }
+
+  const SidebarContent = () => (
+    <Suspense fallback={<div className="flex flex-col h-full bg-gray-900" />}>
+      <SidebarNav {...navProps} />
+    </Suspense>
   )
 
   return (

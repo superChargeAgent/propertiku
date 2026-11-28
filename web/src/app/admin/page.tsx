@@ -5,7 +5,7 @@ import { Property, Tenant, MaintenanceRequest, Payment } from '@/types'
 import {
   Building2, Users, DollarSign, Wrench, AlertTriangle,
   TrendingUp, TrendingDown, Clock, CheckCircle, XCircle,
-  CalendarDays, ChevronRight, Activity
+  CalendarDays, ChevronRight, Activity, UserCircle2, Phone
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -49,26 +49,40 @@ function Section({ title, href, linkLabel = 'View all', children }: {
   )
 }
 
+interface OwnerSummary {
+  id: string
+  full_name: string | null
+  phone: string | null
+  property_count: number
+}
+
 export default function AdminDashboard() {
   const supabase = createClient()
   const [properties, setProperties] = useState<Property[]>([])
   const [tenants, setTenants] = useState<Tenant[]>([])
   const [maintenance, setMaintenance] = useState<MaintenanceRequest[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
+  const [owners, setOwners] = useState<OwnerSummary[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function load() {
-      const [p, t, m, pay] = await Promise.all([
+      const [p, t, m, pay, own] = await Promise.all([
         supabase.from('properties').select('*'),
         supabase.from('tenants').select('*'),
         supabase.from('maintenance_requests').select('*').order('created_at', { ascending: false }),
         supabase.from('payments').select('*').order('due_date', { ascending: false }),
+        supabase.from('profiles').select('id, full_name, phone').eq('role', 'OWNER'),
       ])
-      setProperties(p.data || [])
+      const ownedProps = p.data || []
+      setProperties(ownedProps)
       setTenants(t.data || [])
       setMaintenance(m.data || [])
       setPayments(pay.data || [])
+      setOwners((own.data || []).map((o: any) => ({
+        ...o,
+        property_count: ownedProps.filter((pr: any) => pr.owner_id === o.id).length
+      })))
       setLoading(false)
     }
     load()
@@ -152,12 +166,18 @@ export default function AdminDashboard() {
       </div>
 
       {/* ── Row 1: Primary KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <KpiCard
           label="Total Properties" value={properties.length}
           sub={`${occupancyRate}% occupancy rate`}
           icon={<Building2 className="w-5 h-5 text-blue-600" />} iconBg="bg-blue-50"
           href="/admin/properties"
+        />
+        <KpiCard
+          label="Owners" value={owners.length}
+          sub={`${owners.filter(o => o.property_count > 0).length} with properties`}
+          icon={<UserCircle2 className="w-5 h-5 text-violet-600" />} iconBg="bg-violet-50"
+          href="/admin/owners"
         />
         <KpiCard
           label="Active Tenants" value={activeTenants.length}
@@ -168,7 +188,7 @@ export default function AdminDashboard() {
         <KpiCard
           label="Revenue Collected" value={`$${monthlyRevenue.toLocaleString()}`}
           sub={`${collectionRate}% collection rate`}
-          icon={<DollarSign className="w-5 h-5 text-violet-600" />} iconBg="bg-violet-50"
+          icon={<DollarSign className="w-5 h-5 text-indigo-600" />} iconBg="bg-indigo-50"
           trend={{ value: `$${pendingRevenue.toLocaleString()} pending`, up: true }}
           href="/admin/payments"
         />
@@ -400,6 +420,42 @@ export default function AdminDashboard() {
           )}
         </Section>
       </div>
+
+      {/* ── Row 5: Owners ── */}
+      <Section title="Property Owners" href="/admin/owners" linkLabel={`View all ${owners.length}`}>
+        {owners.length === 0 ? (
+          <div className="text-center py-6">
+            <UserCircle2 className="w-8 h-8 text-gray-200 mx-auto mb-2" />
+            <p className="text-sm text-gray-400">No owners registered yet</p>
+            <a href="/register" className="text-sm text-blue-600 hover:underline mt-1 inline-block">Invite an owner to register →</a>
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {owners.slice(0, 6).map(owner => (
+              <Link key={owner.id} href={`/admin/owners/${owner.id}`}
+                className="flex items-center justify-between gap-3 py-3 hover:bg-gray-50 -mx-1 px-1 rounded-lg transition-colors group">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-violet-100 flex items-center justify-center text-violet-700 font-bold text-sm flex-shrink-0">
+                    {owner.full_name ? owner.full_name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : '?'}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{owner.full_name || 'Unnamed Owner'}</p>
+                    {owner.phone && (
+                      <p className="text-xs text-gray-400 flex items-center gap-1"><Phone className="w-3 h-3" />{owner.phone}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">
+                    {owner.property_count} {owner.property_count === 1 ? 'property' : 'properties'}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 transition-colors" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Section>
 
     </div>
   )

@@ -98,7 +98,12 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg text-xs text-gray-500">
+        <p className="mt-5 text-center text-sm text-gray-500">
+          New here?{' '}
+          <a href="/register" className="text-blue-600 hover:underline font-medium">Create an account</a>
+        </p>
+
+        <div className="mt-4 p-4 bg-gray-50 rounded-lg text-xs text-gray-500">
           <p className="font-medium text-gray-700 mb-2">Demo accounts</p>
           <div className="space-y-1">
             <p><span className="font-medium text-gray-600">Admin:</span> admin@local.com</p>
