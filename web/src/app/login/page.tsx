@@ -101,10 +101,10 @@ export default function LoginPage() {
         <div className="mt-6 p-4 bg-gray-50 rounded-lg text-xs text-gray-500">
           <p className="font-medium text-gray-700 mb-2">Demo accounts</p>
           <div className="space-y-1">
-            <p><span className="font-medium text-gray-600">Admin:</span> admin@propertiku.com</p>
-            <p><span className="font-medium text-gray-600">Owner:</span> owner@propertiku.com</p>
-            <p><span className="font-medium text-gray-600">Tenant:</span> tenant@propertiku.com</p>
-            <p><span className="font-medium text-gray-600">Other:</span> browse@propertiku.com</p>
+            <p><span className="font-medium text-gray-600">Admin:</span> admin@local.com</p>
+            <p><span className="font-medium text-gray-600">Owner:</span> owner@local.com</p>
+            <p><span className="font-medium text-gray-600">Tenant:</span> tenant@local.com</p>
+            <p><span className="font-medium text-gray-600">Other:</span> browse@local.com</p>
           </div>
         </div>
       </div>
