@@ -1,0 +1,75 @@
+package com.propertiku.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.propertiku.ui.dashboard.DashboardScreen
+import com.propertiku.ui.maintenance.MaintenanceDetailScreen
+import com.propertiku.ui.maintenance.MaintenanceScreen
+import com.propertiku.ui.payments.PaymentsScreen
+import com.propertiku.ui.properties.AddPropertyScreen
+import com.propertiku.ui.properties.PropertyDetailScreen
+import com.propertiku.ui.properties.PropertiesScreen
+import com.propertiku.ui.tenants.AddTenantScreen
+import com.propertiku.ui.tenants.TenantDetailScreen
+import com.propertiku.ui.tenants.TenantsScreen
+
+@Composable
+fun PropertikuNavGraph(navController: NavHostController) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Dashboard.route
+    ) {
+        composable(Screen.Dashboard.route) {
+            DashboardScreen(navController = navController)
+        }
+        composable(Screen.Properties.route) {
+            PropertiesScreen(navController = navController)
+        }
+        composable(
+            route = Screen.PropertyDetail.route,
+            arguments = listOf(navArgument("propertyId") { type = NavType.StringType })
+        ) { backStack ->
+            PropertyDetailScreen(
+                propertyId = backStack.arguments?.getString("propertyId") ?: "",
+                navController = navController
+            )
+        }
+        composable(Screen.AddProperty.route) {
+            AddPropertyScreen(navController = navController)
+        }
+        composable(Screen.Tenants.route) {
+            TenantsScreen(navController = navController)
+        }
+        composable(
+            route = Screen.TenantDetail.route,
+            arguments = listOf(navArgument("tenantId") { type = NavType.StringType })
+        ) { backStack ->
+            TenantDetailScreen(
+                tenantId = backStack.arguments?.getString("tenantId") ?: "",
+                navController = navController
+            )
+        }
+        composable(Screen.AddTenant.route) {
+            AddTenantScreen(navController = navController)
+        }
+        composable(Screen.Maintenance.route) {
+            MaintenanceScreen(navController = navController)
+        }
+        composable(
+            route = Screen.MaintenanceDetail.route,
+            arguments = listOf(navArgument("requestId") { type = NavType.StringType })
+        ) { backStack ->
+            MaintenanceDetailScreen(
+                requestId = backStack.arguments?.getString("requestId") ?: "",
+                navController = navController
+            )
+        }
+        composable(Screen.Payments.route) {
+            PaymentsScreen(navController = navController)
+        }
+    }
+}
