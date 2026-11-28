@@ -6,15 +6,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String) {
     // Auth destinations
-    data object Loading : Screen("loading")
-    data object Login   : Screen("login")
+    data object Loading  : Screen("loading")
+    data object Login    : Screen("login")
+    data object Register : Screen("register")
 
     // Bottom Nav destinations
-    data object Dashboard : Screen("dashboard")
+    data object Dashboard  : Screen("dashboard")
     data object Properties : Screen("properties")
-    data object Tenants : Screen("tenants")
-    data object Maintenance : Screen("maintenance")
-    data object Payments : Screen("payments")
+    data object Owners     : Screen("owners")
+    data object Tenants    : Screen("tenants")
+    data object Maintenance: Screen("maintenance")
+    data object Payments   : Screen("payments")
 
     // Detail destinations
     data object PropertyDetail : Screen("property/{propertyId}") {
@@ -23,6 +25,9 @@ sealed class Screen(val route: String) {
     data object TenantDetail : Screen("tenant/{tenantId}") {
         fun createRoute(tenantId: String) = "tenant/$tenantId"
     }
+    data object OwnerDetail : Screen("owner/{ownerId}") {
+        fun createRoute(ownerId: String) = "owner/$ownerId"
+    }
     data object MaintenanceDetail : Screen("maintenance/{requestId}") {
         fun createRoute(requestId: String) = "maintenance/$requestId"
     }
@@ -30,6 +35,7 @@ sealed class Screen(val route: String) {
     data object AddTenant : Screen("add_tenant")
     data object AddMaintenanceRequest : Screen("add_maintenance")
     data object AddPayment : Screen("add_payment")
+    data object Profile : Screen("profile")
 }
 
 data class BottomNavItem(
@@ -39,9 +45,10 @@ data class BottomNavItem(
 )
 
 val bottomNavItems = listOf(
-    BottomNavItem(Screen.Dashboard, "Dashboard", Icons.Filled.Home),
-    BottomNavItem(Screen.Properties, "Properties", Icons.Filled.Apartment),
-    BottomNavItem(Screen.Tenants, "Tenants", Icons.Filled.People),
+    BottomNavItem(Screen.Dashboard,   "Dashboard",   Icons.Filled.Home),
+    BottomNavItem(Screen.Properties,  "Properties",  Icons.Filled.Apartment),
+    BottomNavItem(Screen.Owners,      "Owners",      Icons.Filled.SupervisedUserCircle),
+    BottomNavItem(Screen.Tenants,     "Tenants",     Icons.Filled.People),
     BottomNavItem(Screen.Maintenance, "Maintenance", Icons.Filled.Build),
-    BottomNavItem(Screen.Payments, "Payments", Icons.Filled.Payments)
+    BottomNavItem(Screen.Payments,    "Payments",    Icons.Filled.Payments)
 )

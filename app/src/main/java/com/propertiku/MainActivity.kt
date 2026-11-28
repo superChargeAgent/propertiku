@@ -71,6 +71,7 @@ fun PropertikuMainContent(authManager: AuthManager) {
     val visibleNavItems = remember(userRole) {
         bottomNavItems.filter { item ->
             when (item.screen) {
+                Screen.Owners  -> userRole == UserRole.ADMIN
                 Screen.Tenants -> userRole == UserRole.ADMIN || userRole == UserRole.OWNER
                 else -> true
             }

@@ -10,10 +10,14 @@ import com.propertiku.ui.dashboard.DashboardScreen
 import com.propertiku.ui.login.LoginScreen
 import com.propertiku.ui.maintenance.MaintenanceDetailScreen
 import com.propertiku.ui.maintenance.MaintenanceScreen
+import com.propertiku.ui.owners.OwnerDetailScreen
+import com.propertiku.ui.owners.OwnersScreen
 import com.propertiku.ui.payments.PaymentsScreen
+import com.propertiku.ui.profile.ProfileScreen
 import com.propertiku.ui.properties.AddPropertyScreen
 import com.propertiku.ui.properties.PropertyDetailScreen
 import com.propertiku.ui.properties.PropertiesScreen
+import com.propertiku.ui.register.RegisterScreen
 import com.propertiku.ui.tenants.AddTenantScreen
 import com.propertiku.ui.tenants.TenantDetailScreen
 import com.propertiku.ui.tenants.TenantsScreen
@@ -36,8 +40,12 @@ fun PropertikuNavGraph(
                     navController.navigate(Screen.Dashboard.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
-                }
+                },
+                navController = navController
             )
+        }
+        composable(Screen.Register.route) {
+            RegisterScreen(navController = navController)
         }
 
         // ── Main app ──────────────────────────────────────────
@@ -59,6 +67,22 @@ fun PropertikuNavGraph(
         composable(Screen.AddProperty.route) {
             AddPropertyScreen(navController = navController)
         }
+
+        // ── Owners ────────────────────────────────────────────
+        composable(Screen.Owners.route) {
+            OwnersScreen(navController = navController)
+        }
+        composable(
+            route = Screen.OwnerDetail.route,
+            arguments = listOf(navArgument("ownerId") { type = NavType.StringType })
+        ) { backStack ->
+            OwnerDetailScreen(
+                ownerId = backStack.arguments?.getString("ownerId") ?: "",
+                navController = navController
+            )
+        }
+
+        // ── Tenants ───────────────────────────────────────────
         composable(Screen.Tenants.route) {
             TenantsScreen(navController = navController)
         }
@@ -74,6 +98,8 @@ fun PropertikuNavGraph(
         composable(Screen.AddTenant.route) {
             AddTenantScreen(navController = navController)
         }
+
+        // ── Maintenance ───────────────────────────────────────
         composable(Screen.Maintenance.route) {
             MaintenanceScreen(navController = navController)
         }
@@ -86,8 +112,15 @@ fun PropertikuNavGraph(
                 navController = navController
             )
         }
+
+        // ── Payments ──────────────────────────────────────────
         composable(Screen.Payments.route) {
             PaymentsScreen(navController = navController)
+        }
+
+        // ── Profile ───────────────────────────────────────────
+        composable(Screen.Profile.route) {
+            ProfileScreen(navController = navController)
         }
     }
 }

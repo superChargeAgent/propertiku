@@ -57,7 +57,7 @@ fun DashboardScreen(
                     IconButton(onClick = { }) {
                         Icon(Icons.Filled.Notifications, contentDescription = "Notifications")
                     }
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         Icon(Icons.Filled.AccountCircle, contentDescription = "Profile")
                     }
                 },
@@ -98,16 +98,41 @@ fun DashboardScreen(
                     )
                     KpiCard(
                         modifier = Modifier.weight(1f),
+                        label = "Owners",
+                        value = stats.totalOwners.toString(),
+                        icon = Icons.Filled.SupervisedUserCircle,
+                        iconColor = Color(0xFF8B5CF6),
+                        onClick = { navController.navigate(Screen.Owners.route) }
+                    )
+                }
+            }
+
+            // KPI Cards Row 2
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    KpiCard(
+                        modifier = Modifier.weight(1f),
                         label = "Active Tenants",
                         value = stats.activeTenants.toString(),
                         icon = Icons.Filled.People,
                         iconColor = Color(0xFF10B981),
                         onClick = { navController.navigate(Screen.Tenants.route) }
                     )
+                    KpiCard(
+                        modifier = Modifier.weight(1f),
+                        label = "Open Issues",
+                        value = stats.openMaintenanceRequests.toString(),
+                        icon = Icons.Filled.Build,
+                        iconColor = Color(0xFFF59E0B),
+                        onClick = { navController.navigate(Screen.Maintenance.route) }
+                    )
                 }
             }
 
-            // KPI Cards Row 2
+            // KPI Cards Row 3
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -121,14 +146,7 @@ fun DashboardScreen(
                         iconColor = Color(0xFF6366F1),
                         onClick = { navController.navigate(Screen.Payments.route) }
                     )
-                    KpiCard(
-                        modifier = Modifier.weight(1f),
-                        label = "Open Issues",
-                        value = stats.openMaintenanceRequests.toString(),
-                        icon = Icons.Filled.Build,
-                        iconColor = Color(0xFFF59E0B),
-                        onClick = { navController.navigate(Screen.Maintenance.route) }
-                    )
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
 

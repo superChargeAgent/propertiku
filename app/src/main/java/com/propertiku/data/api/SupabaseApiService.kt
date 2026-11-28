@@ -108,4 +108,17 @@ interface SupabaseApiService {
         @Query("id")     id: String,
         @Query("select") select: String = "*"
     ): Response<List<ProfileDto>>
+
+    @GET("profiles")
+    suspend fun getOwners(
+        @Query("role")   role: String = "eq.OWNER",
+        @Query("select") select: String = "*",
+        @Query("order")  order: String = "full_name.asc"
+    ): Response<List<ProfileDto>>
+
+    @PATCH("profiles")
+    suspend fun updateProfile(
+        @Query("id")  id: String,
+        @Body updates: UpdateProfileRequest
+    ): Response<List<ProfileDto>>
 }

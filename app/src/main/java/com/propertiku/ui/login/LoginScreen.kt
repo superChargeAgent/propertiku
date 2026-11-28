@@ -25,10 +25,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.propertiku.navigation.Screen
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
+    navController: NavController? = null,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -195,6 +198,20 @@ fun LoginScreen(
                     Text("admin@local.com · owner@local.com · tenant@local.com",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            // ── Register link ─────────────────────────────────
+            if (navController != null) {
+                TextButton(
+                    onClick = { navController.navigate(Screen.Register.route) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "New here? Create an account",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }

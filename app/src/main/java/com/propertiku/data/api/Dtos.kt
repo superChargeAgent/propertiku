@@ -97,9 +97,14 @@ data class UserDto(
 )
 
 data class ProfileDto(
-    @SerializedName("id")        val id: String,
-    @SerializedName("full_name") val fullName: String?,
-    @SerializedName("phone")     val phone: String?,
-    @SerializedName("role")      val role: String,
+    @SerializedName("id")         val id: String,
+    @SerializedName("full_name")  val fullName: String?,
+    @SerializedName("phone")      val phone: String?,
+    @SerializedName("role")       val role: String,
     @SerializedName("avatar_url") val avatarUrl: String?
+)
+
+data class UpdateProfileRequest(
+    @SerializedName("full_name") val fullName: String?,
+    @SerializedName("phone")     val phone: String?
 )
