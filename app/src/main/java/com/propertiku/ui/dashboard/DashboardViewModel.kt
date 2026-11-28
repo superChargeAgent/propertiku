@@ -6,6 +6,7 @@ import com.propertiku.data.model.*
 import com.propertiku.data.repository.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class DashboardStats(
@@ -20,7 +21,8 @@ data class DashboardStats(
     val pendingPayments: Int = 0,
     val overduePayments: Int = 0,
     val recentMaintenanceRequests: List<MaintenanceRequest> = emptyList(),
-    val recentPayments: List<Payment> = emptyList()
+    val recentPayments: List<Payment> = emptyList(),
+    val isLoading: Boolean = false
 )
 
 @HiltViewModel
@@ -56,5 +58,18 @@ class DashboardViewModel @Inject constructor(
                 .sortedByDescending { it.dueDate }
                 .take(4)
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardStats())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardStats(isLoading = true))
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            propertyRepo.refresh()
+            tenantRepo.refresh()
+            maintenanceRepo.refresh()
+            paymentRepo.refresh()
+        }
+    }
 }

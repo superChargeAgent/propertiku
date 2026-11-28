@@ -6,6 +6,8 @@ import com.propertiku.data.model.*
 import com.propertiku.data.repository.PaymentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -37,10 +39,22 @@ class PaymentsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PaymentSummary())
 
+    init {
+        viewModelScope.launch { repository.refresh() }
+    }
+
     fun setStatusFilter(status: PaymentStatus?) { _filterStatus.value = status }
     fun setTypeFilter(type: PaymentType?) { _filterType.value = type }
+
     fun markAsPaid(payment: Payment) {
-        repository.upsert(payment.copy(status = PaymentStatus.PAID, paidDate = "2024-11-28"))
+        viewModelScope.launch {
+            repository.upsert(
+                payment.copy(
+                    status = PaymentStatus.PAID,
+                    paidDate = LocalDate.now().toString()
+                )
+            )
+        }
     }
 }
 

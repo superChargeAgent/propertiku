@@ -6,6 +6,7 @@ import com.propertiku.data.model.*
 import com.propertiku.data.repository.MaintenanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,11 +34,13 @@ class MaintenanceViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    init { viewModelScope.launch { repository.refresh() } }
+
     fun setSearch(query: String) { _searchQuery.value = query }
     fun setStatusFilter(status: MaintenanceStatus?) { _filterStatus.value = status }
     fun setPriorityFilter(priority: MaintenancePriority?) { _filterPriority.value = priority }
     fun getById(id: String): Flow<MaintenanceRequest?> = repository.getById(id)
     fun updateStatus(request: MaintenanceRequest, status: MaintenanceStatus) {
-        repository.upsert(request.copy(status = status))
+        viewModelScope.launch { repository.upsert(request.copy(status = status)) }
     }
 }

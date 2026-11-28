@@ -6,6 +6,7 @@ import com.propertiku.data.model.*
 import com.propertiku.data.repository.TenantRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,6 +30,8 @@ class TenantsViewModel @Inject constructor(
             matchesQuery && matchesStatus
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init { viewModelScope.launch { repository.refresh() } }
 
     fun setSearch(query: String) { _searchQuery.value = query }
     fun setStatusFilter(status: TenantStatus?) { _filterStatus.value = status }

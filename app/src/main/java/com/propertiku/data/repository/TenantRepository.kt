@@ -1,92 +1,69 @@
 package com.propertiku.data.repository
 
+import com.propertiku.data.api.SupabaseApiService
 import com.propertiku.data.model.*
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private fun com.propertiku.data.api.TenantDto.toModel() = Tenant(
+    id                    = id,
+    firstName             = firstName,
+    lastName              = lastName,
+    email                 = email,
+    phone                 = phone,
+    propertyId            = propertyId,
+    unitNumber            = unitNumber ?: "",
+    leaseStart            = leaseStart,
+    leaseEnd              = leaseEnd,
+    monthlyRent           = monthlyRent,
+    securityDeposit       = securityDeposit,
+    status                = runCatching { TenantStatus.valueOf(status) }.getOrDefault(TenantStatus.PENDING),
+    emergencyContactName  = emergencyContactName ?: "",
+    emergencyContactPhone = emergencyContactPhone ?: ""
+)
+
 @Singleton
-class TenantRepository @Inject constructor() {
+class TenantRepository @Inject constructor(
+    private val api: SupabaseApiService
+) {
+    private val _cache = MutableStateFlow<List<Tenant>>(emptyList())
 
-    private val _tenants = MutableStateFlow(mockTenants())
+    fun getAll(): Flow<List<Tenant>> = _cache
 
-    fun getAll(): Flow<List<Tenant>> = _tenants
+    fun getById(id: String): Flow<Tenant?> = _cache.map { it.firstOrNull { t -> t.id == id } }
 
-    fun getById(id: String): Flow<Tenant?> = _tenants.map { list ->
-        list.firstOrNull { it.id == id }
+    fun getByProperty(propertyId: String): Flow<List<Tenant>> =
+        _cache.map { it.filter { t -> t.propertyId == propertyId } }
+
+    suspend fun refresh() {
+        val response = api.getTenants()
+        if (response.isSuccessful) {
+            _cache.value = response.body()?.map { it.toModel() } ?: emptyList()
+        }
     }
 
-    fun getByProperty(propertyId: String): Flow<List<Tenant>> = _tenants.map { list ->
-        list.filter { it.propertyId == propertyId }
-    }
-
-    fun upsert(tenant: Tenant) {
-        _tenants.value = _tenants.value
-            .filterNot { it.id == tenant.id } + tenant
-    }
-
-    fun delete(id: String) {
-        _tenants.value = _tenants.value.filterNot { it.id == id }
-    }
-
-    private fun mockTenants() = listOf(
-        Tenant(
-            id = "t1",
-            firstName = "James",
-            lastName = "Carter",
-            email = "james.carter@email.com",
-            phone = "+1 (310) 555-0101",
-            propertyId = "p1",
-            leaseStart = "2024-01-01",
-            leaseEnd = "2024-12-31",
-            monthlyRent = 4500.0,
-            securityDeposit = 9000.0,
-            status = TenantStatus.ACTIVE,
-            emergencyContactName = "Sarah Carter",
-            emergencyContactPhone = "+1 (310) 555-0102"
-        ),
-        Tenant(
-            id = "t2",
-            firstName = "Priya",
-            lastName = "Sharma",
-            email = "priya.sharma@email.com",
-            phone = "+1 (415) 555-0201",
-            propertyId = "p3",
-            unitNumber = "12",
-            leaseStart = "2024-03-01",
-            leaseEnd = "2025-02-28",
-            monthlyRent = 2800.0,
-            securityDeposit = 5600.0,
-            status = TenantStatus.ACTIVE
-        ),
-        Tenant(
-            id = "t3",
-            firstName = "Marcus",
-            lastName = "Johnson",
-            email = "marcus.j@email.com",
-            phone = "+1 (213) 555-0301",
-            propertyId = "p5",
-            leaseStart = "2023-06-01",
-            leaseEnd = "2025-05-31",
-            monthlyRent = 8500.0,
-            securityDeposit = 17000.0,
-            status = TenantStatus.ACTIVE
-        ),
-        Tenant(
-            id = "t4",
-            firstName = "Aisha",
-            lastName = "Williams",
-            email = "aisha.w@email.com",
-            phone = "+1 (562) 555-0401",
-            propertyId = "p4",
-            unitNumber = "5",
-            leaseStart = "2023-11-01",
-            leaseEnd = "2024-10-31",
-            monthlyRent = 1900.0,
-            securityDeposit = 3800.0,
-            status = TenantStatus.INACTIVE
+    suspend fun upsert(tenant: Tenant) {
+        val body = mapOf(
+            "property_id"              to tenant.propertyId,
+            "first_name"               to tenant.firstName,
+            "last_name"                to tenant.lastName,
+            "email"                    to tenant.email,
+            "phone"                    to tenant.phone,
+            "unit_number"              to tenant.unitNumber,
+            "lease_start"              to tenant.leaseStart,
+            "lease_end"                to tenant.leaseEnd,
+            "monthly_rent"             to tenant.monthlyRent,
+            "security_deposit"         to tenant.securityDeposit,
+            "status"                   to tenant.status.name,
+            "emergency_contact_name"   to tenant.emergencyContactName,
+            "emergency_contact_phone"  to tenant.emergencyContactPhone
         )
-    )
+        val response = api.createTenant(body)
+        if (response.isSuccessful) refresh()
+    }
+
+    suspend fun delete(id: String) {
+        _cache.value = _cache.value.filterNot { it.id == id }
+    }
 }

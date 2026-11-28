@@ -6,6 +6,7 @@ import com.propertiku.data.model.*
 import com.propertiku.data.repository.PropertyRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,11 +37,13 @@ class PropertiesViewModel @Inject constructor(
 
     val selectedProperty: StateFlow<Property?> = MutableStateFlow(null)
 
+    init { viewModelScope.launch { repository.refresh() } }
+
     fun setSearch(query: String) { _searchQuery.value = query }
     fun setStatusFilter(status: PropertyStatus?) { _filterStatus.value = status }
     fun setTypeFilter(type: PropertyType?) { _filterType.value = type }
 
     fun getPropertyById(id: String): Flow<Property?> = repository.getById(id)
 
-    fun deleteProperty(id: String) = repository.delete(id)
+    fun deleteProperty(id: String) { viewModelScope.launch { repository.delete(id) } }
 }
