@@ -104,7 +104,7 @@ export default function LoginPage() {
             <p><span className="font-medium text-gray-600">Admin:</span> admin@local.com</p>
             <p><span className="font-medium text-gray-600">Owner:</span> owner@local.com</p>
             <p><span className="font-medium text-gray-600">Tenant:</span> tenant@local.com</p>
-            <p><span className="font-medium text-gray-600">Other:</span> browse@local.com</p>
+            <p><span className="font-medium text-gray-600">Other:</span> other@local.com</p>
           </div>
         </div>
       </div>
