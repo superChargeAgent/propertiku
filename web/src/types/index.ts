@@ -6,7 +6,7 @@ export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLE
 export type MaintenanceCategory = 'PLUMBING' | 'ELECTRICAL' | 'HVAC' | 'APPLIANCE' | 'STRUCTURAL' | 'PEST_CONTROL' | 'OTHER'
 export type PaymentStatus = 'PENDING' | 'PAID' | 'OVERDUE' | 'PARTIAL' | 'CANCELLED'
 export type PaymentType = 'RENT' | 'SECURITY_DEPOSIT' | 'LATE_FEE' | 'MAINTENANCE' | 'UTILITY' | 'OTHER'
-export type UserRole = 'ADMIN' | 'OWNER' | 'TENANT'
+export type UserRole = 'ADMIN' | 'OWNER' | 'TENANT' | 'OTHER'
 
 export interface Property {
   id: string

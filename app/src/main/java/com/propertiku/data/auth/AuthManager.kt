@@ -20,6 +20,8 @@ import retrofit2.http.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
+enum class UserRole { ADMIN, OWNER, TENANT, OTHER }
+
 private val Context.dataStore by preferencesDataStore("propertiku_auth")
 
 private interface AuthApi {

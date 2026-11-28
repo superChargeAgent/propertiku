@@ -30,10 +30,12 @@ export default function LoginPage() {
       .eq('id', data.user.id)
       .single()
 
-    if (profile?.role === 'ADMIN') {
-      router.push('/admin')
-    } else {
-      router.push('/portal')
+    switch (profile?.role) {
+      case 'ADMIN':  router.push('/admin');  break
+      case 'OWNER':  router.push('/owner');  break
+      case 'TENANT': router.push('/portal'); break
+      case 'OTHER':  router.push('/browse'); break
+      default:       router.push('/portal'); break
     }
   }
 
@@ -97,9 +99,13 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 p-4 bg-gray-50 rounded-lg text-xs text-gray-500">
-          <p className="font-medium text-gray-700 mb-1">Demo accounts</p>
-          <p>Admin: admin@propertiku.com</p>
-          <p>Tenant: tenant@propertiku.com</p>
+          <p className="font-medium text-gray-700 mb-2">Demo accounts</p>
+          <div className="space-y-1">
+            <p><span className="font-medium text-gray-600">Admin:</span> admin@propertiku.com</p>
+            <p><span className="font-medium text-gray-600">Owner:</span> owner@propertiku.com</p>
+            <p><span className="font-medium text-gray-600">Tenant:</span> tenant@propertiku.com</p>
+            <p><span className="font-medium text-gray-600">Other:</span> browse@propertiku.com</p>
+          </div>
         </div>
       </div>
     </div>
