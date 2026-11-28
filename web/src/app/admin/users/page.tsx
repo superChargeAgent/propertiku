@@ -194,26 +194,25 @@ export default function AdminUsersPage() {
     phone: string; role: UserRole; propertyId: string
   }): Promise<string | null> => {
     if (modal === 'add') {
-      // Create user via service role (needs server-side) — use signUp for now
-      const { data: authData, error: signUpErr } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: { data: { full_name: data.fullName } }
+      // Create user via server-side API route (service role key — no email confirm)
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+          fullName: data.fullName,
+          phone: data.phone,
+          role: data.role
+        })
       })
-      if (signUpErr) return signUpErr.message
-      const userId = authData.user?.id
-      if (!userId) return 'Failed to create user'
-
-      // Update profile with role, name, phone
-      await supabase.from('profiles').upsert({
-        id: userId, full_name: data.fullName, phone: data.phone, role: data.role
-      })
+      const json = await res.json()
+      if (!res.ok) return json.error ?? 'Failed to create user'
+      const userId = json.id
 
       // Link to property
-      if (data.propertyId) {
-        if (data.role === 'OWNER') {
-          await supabase.from('properties').update({ owner_id: userId }).eq('id', data.propertyId)
-        }
+      if (data.propertyId && data.role === 'OWNER') {
+        await supabase.from('properties').update({ owner_id: userId }).eq('id', data.propertyId)
       }
     } else if (modal === 'edit' && editing) {
       // Update profile
@@ -238,8 +237,12 @@ export default function AdminUsersPage() {
   const handleDelete = async (userId: string) => {
     // Clear ownership
     await supabase.from('properties').update({ owner_id: null }).eq('owner_id', userId)
-    // Delete profile (cascades from auth.users not available via anon — just clear the profile)
-    await supabase.from('profiles').delete().eq('id', userId)
+    // Delete user via server-side API (service role key)
+    await fetch('/api/admin/users', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: userId })
+    })
     setUsers(prev => prev.filter(u => u.id !== userId))
     setDeleting(null)
   }

@@ -101,4 +101,11 @@ interface SupabaseApiService {
         @Query("id") id: String,
         @Body updates: Map<String, Any?>
     ): Response<List<PaymentDto>>
+
+    // ─── Profiles ─────────────────────────────────────────────
+    @GET("profiles")
+    suspend fun getProfile(
+        @Query("id")     id: String,
+        @Query("select") select: String = "*"
+    ): Response<List<ProfileDto>>
 }

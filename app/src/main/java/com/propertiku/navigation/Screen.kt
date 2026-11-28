@@ -5,6 +5,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String) {
+    // Auth destinations
+    data object Loading : Screen("loading")
+    data object Login   : Screen("login")
+
     // Bottom Nav destinations
     data object Dashboard : Screen("dashboard")
     data object Properties : Screen("properties")

@@ -10,6 +10,8 @@ import com.propertiku.data.api.SignInRequest
 import com.propertiku.data.api.SignUpRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import okhttp3.OkHttpClient
@@ -48,6 +50,8 @@ class AuthManager @Inject constructor(
     private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
     private val USER_ID       = stringPreferencesKey("user_id")
     private val USER_EMAIL    = stringPreferencesKey("user_email")
+    private val USER_ROLE     = stringPreferencesKey("user_role")
+    private val FULL_NAME     = stringPreferencesKey("full_name")
 
     private val authApi: AuthApi = Retrofit.Builder()
         .baseUrl("${BuildConfig.SUPABASE_URL}/auth/v1/")
@@ -69,8 +73,12 @@ class AuthManager @Inject constructor(
         .build()
         .create(AuthApi::class.java)
 
-    // ─── Token access (synchronous, for OkHttp interceptor) ──
+    // ─── In-memory cache for OkHttp interceptor ───────────────
     private var cachedToken: String? = null
+
+    // ─── Reactive role state (drives UI visibility) ───────────
+    private val _userRole = MutableStateFlow<UserRole?>(null)
+    val userRole: StateFlow<UserRole?> = _userRole
 
     fun getAccessToken(): String? = cachedToken
 
@@ -80,6 +88,10 @@ class AuthManager @Inject constructor(
 
     val userEmail: Flow<String?> = context.dataStore.data.map { prefs ->
         prefs[USER_EMAIL]
+    }
+
+    val userFullName: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[FULL_NAME]
     }
 
     // ─── Sign In ──────────────────────────────────────────────
@@ -122,6 +134,15 @@ class AuthManager @Inject constructor(
         clearTokens()
     }
 
+    // ─── Save role after profile is fetched externally ────────
+    suspend fun saveRole(role: UserRole, fullName: String?) {
+        _userRole.value = role
+        context.dataStore.edit { prefs ->
+            prefs[USER_ROLE] = role.name
+            fullName?.let { prefs[FULL_NAME] = it }
+        }
+    }
+
     // ─── Persist tokens ───────────────────────────────────────
     private suspend fun saveTokens(auth: AuthResponse) {
         cachedToken = auth.accessToken
@@ -135,10 +156,22 @@ class AuthManager @Inject constructor(
 
     private suspend fun clearTokens() {
         cachedToken = null
+        _userRole.value = null
         context.dataStore.edit { it.clear() }
     }
 
     suspend fun loadCachedToken() {
-        cachedToken = context.dataStore.data.firstOrNull()?.get(ACCESS_TOKEN)
+        val prefs = context.dataStore.data.firstOrNull()
+        cachedToken = prefs?.get(ACCESS_TOKEN)
+        val roleStr = prefs?.get(USER_ROLE)
+        if (roleStr != null) {
+            _userRole.value = runCatching { UserRole.valueOf(roleStr) }.getOrDefault(UserRole.OTHER)
+        }
+    }
+
+    fun getCachedUserId(): String? {
+        // synchronous read from DataStore is not ideal; use flow for reactive reads
+        // This is only for initial injection into repositories at startup
+        return null
     }
 }

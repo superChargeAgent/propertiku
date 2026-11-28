@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.propertiku.ui.dashboard.DashboardScreen
+import com.propertiku.ui.login.LoginScreen
 import com.propertiku.ui.maintenance.MaintenanceDetailScreen
 import com.propertiku.ui.maintenance.MaintenanceScreen
 import com.propertiku.ui.payments.PaymentsScreen
@@ -18,11 +19,28 @@ import com.propertiku.ui.tenants.TenantDetailScreen
 import com.propertiku.ui.tenants.TenantsScreen
 
 @Composable
-fun PropertikuNavGraph(navController: NavHostController) {
+fun PropertikuNavGraph(
+    navController: NavHostController,
+    startDestination: String,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Dashboard.route
+        startDestination = startDestination,
+        modifier = modifier
     ) {
+        // ── Auth ──────────────────────────────────────────────
+        composable(Screen.Login.route) {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(Screen.Dashboard.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // ── Main app ──────────────────────────────────────────
         composable(Screen.Dashboard.route) {
             DashboardScreen(navController = navController)
         }

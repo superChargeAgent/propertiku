@@ -95,3 +95,11 @@ data class UserDto(
     @SerializedName("id")    val id: String,
     @SerializedName("email") val email: String
 )
+
+data class ProfileDto(
+    @SerializedName("id")        val id: String,
+    @SerializedName("full_name") val fullName: String?,
+    @SerializedName("phone")     val phone: String?,
+    @SerializedName("role")      val role: String,
+    @SerializedName("avatar_url") val avatarUrl: String?
+)
